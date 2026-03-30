@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protector Inbursa | Configurador de Seguros</title>
+  <style>
+    :root {
+      --inbursa-dark: #0D1B2A;
+      --inbursa-primary: #003366;
+      --inbursa-mid: #415A77;
+      --inbursa-light: #778DA9;
+      --inbursa-surface: #E0E1DD;
+      --gold: #D4AF37;
+      --gold-light: #F5E6B8;
+      --gold-bg: #FDF8E8;
+      --green: #059669;
+      --green-light: #D1FAE5;
+      --red: #DC2626;
+      --red-light: #FEE2E2;
+      --purple: #7C3AED;
+      --purple-light: #EDE9FE;
+      --blue: #2563EB;
+      --blue-light: #DBEAFE;
+      --orange: #D97706;
+      --orange-light: #FEF3C7;
+      --white: #FFFFFF;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+      --radius: 12px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, var(--inbursa-dark) 0%, var(--inbursa-primary) 100%);
+      color: var(--white);
+      padding: 1.5rem 1rem 1rem;
+      text-align: center;
+      position: relative;
+    }
+    .header h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+    .header .subtitle { font-size: 0.95rem; color: var(--gold); font-weight: 600; margin-top: 0.15rem; }
+    .header .advisor { font-size: 0.8rem; color: var(--inbursa-surface); margin-top: 0.5rem; opacity: 0.85; }
+
+    /* ===== MODE TABS ===== */
+    .mode-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--inbursa-dark);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .mode-tab {
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: rgba(255,255,255,0.08);
+      color: var(--inbursa-surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .mode-tab:hover { background: rgba(255,255,255,0.15); }
+    .mode-tab.active {
+      background: var(--gold);
+      color: var(--inbursa-dark);
+      border-color: var(--gold);
+    }
+    .mode-tab .tab-icon { margin-right: 0.4rem; }
+
+    /* ===== CONTAINER ===== */
+    .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+    /* ===== VIEWS ===== */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ===== SHIELD (Protection Score) ===== */
+    .shield-section {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .shield-visual {
+      flex-shrink: 0;
+      width: 130px;
+      height: 150px;
+      position: relative;
+    }
+    .shield-svg { width: 100%; height: 100%; }
+    .shield-fill {
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .shield-score {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .shield-score .number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      transition: color var(--transition);
+    }
+    .shield-score .label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--gray-500);
+    }
+    .shield-info { flex: 1; }
+    .shield-info h2 {
+      font-size: 1.2rem;
+      color: var(--inbursa-primary);
+      margin-bottom: 0.3rem;
+    }
+    .shield-info p { font-size: 0.9rem; color: var(--gray-600); }
+    .shield-meters { margin-top: 0.75rem; }
+    .shield-meter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.8rem;
+    }
+    .shield-meter .meter-label {
+      width: 65px;
+      font-weight: 600;
+      color: var(--gray-600);
+    }
+    .shield-meter .meter-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .shield-meter .meter-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+    .meter-vida .meter-fill { background: var(--purple); }
+    .meter-salud .meter-fill { background: var(--green); }
+    .meter-auto .meter-fill { background: var(--blue); }
+    .meter-hogar .meter-fill { background: var(--orange); }
+
+    @media (max-width: 640px) {
+      .shield-section { flex-direction: column; text-align: center; }
+      .shield-meters { text-align: left; }
+    }
+
+    /* ===== PRODUCT CARDS ===== */
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .products-grid { grid-template-columns: 1fr; }
+    }
+
+    .product-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+    }
+    .product-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .product-card.selected { border-color: var(--gold); box-shadow: var(--shadow-lg); }
+    .product-card.selected .card-header { background: var(--gold); color: var(--inbursa-dark); }
+    .product-card.selected .card-header .card-icon { opacity: 1; }
+
+    .card-header {
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: var(--transition);
+    }
+    .card-vida .card-header { background: var(--purple); color: white; }
+    .card-salud .card-header { background: var(--green); color: white; }
+    .card-auto .card-header { background: var(--blue); color: white; }
+    .card-hogar .card-header { background: var(--orange); color: white; }
+
+    .card-icon { font-size: 1.8rem; }
+    .card-title-area { flex: 1; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .card-subtitle { font-size: 0.75rem; opacity: 0.9; }
+    .card-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .product-card.selected .card-check {
+      background: var(--inbursa-dark);
+      color: var(--gold);
+    }
+
+    .card-body {
+      padding: 1rem 1.2rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+    }
+    .product-card.selected .card-body {
+      max-height: 800px;
+      padding: 1.2rem;
+    }
+
+    .option-group { margin-bottom: 0.75rem; }
+    .option-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .option-pill {
+      padding: 0.45rem 0.85rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--gray-300);
+      background: var(--white);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--gray-700);
+    }
+    .option-pill:hover { border-color: var(--gray-400); background: var(--gray-50); }
+    .option-pill.active {
+      border-color: var(--inbursa-primary);
+      background: var(--inbursa-primary);
+      color: white;
+    }
+
+    .price-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      background: var(--gray-50);
+      border-radius: 8px;
+      margin-top: 0.75rem;
+    }
+    .price-label { font-size: 0.85rem; color: var(--gray-600); }
+    .price-value { font-size: 1.3rem; font-weight: 800; color: var(--inbursa-primary); }
+    .coverage-value { font-size: 0.8rem; color: var(--green); font-weight: 600; }
+
+    .product-features {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--gray-200);
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--gray-600);
+      margin-bottom: 0.25rem;
+    }
+    .feature-item .fi-check { color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+    /* ===== STICKY TOTAL BAR ===== */
+    .total-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--inbursa-dark);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+      transition: transform var(--transition);
+    }
+    .total-bar.hidden { transform: translateY(100%); }
+    .total-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .total-info { flex: 1; }
+    .total-products {
+      font-size: 0.8rem;
+      color: var(--inbursa-surface);
+      opacity: 0.8;
+    }
+    .total-amount {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .total-coverage {
+      font-size: 0.75rem;
+      color: var(--green-light);
+    }
+    .total-actions { display: flex; gap: 0.5rem; }
+    .btn-wa {
+      padding: 0.6rem 1.2rem;
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .btn-wa:hover { background: #1DA851; }
+    .btn-share {
+      padding: 0.6rem 1rem;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-share:hover { background: rgba(255,255,255,0.25); }
+
+    @media (max-width: 640px) {
+      .total-bar-inner { flex-direction: column; text-align: center; }
+      .total-actions { width: 100%; }
+      .btn-wa { flex: 1; justify-content: center; }
+    }
+
+    /* ===== ENTERPRISE VIEW ===== */
+    .ent-form {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .ent-form h3 {
+      color: var(--inbursa-primary);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .ent-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 640px) { .ent-grid { grid-template-columns: 1fr; } }
+
+    .ent-field { display: flex; flex-direction: column; }
+    .ent-field label { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-bottom: 0.3rem; }
+    .ent-field .hint { font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.25rem; }
+    .ent-field input, .ent-field select {
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--gray-900);
+      background: var(--white);
+      transition: border-color 0.2s;
+    }
+    .ent-field input:focus, .ent-field select:focus {
+      outline: none;
+      border-color: var(--inbursa-primary);
+      box-shadow: 0 0 0 3px rgba(0,51,102,0.1);
+    }
+
+    .btn-calc {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, var(--inbursa-primary) 0%, var(--inbursa-mid) 100%);
+      color: var(--white);
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .btn-calc:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+
+    /* Enterprise Results */
+    .ent-results { display: none; }
+    .ent-results.visible { display: block; }
+
+    .ent-hero {
+      background: linear-gradient(135deg, var(--inbursa-dark) 0%, var(--inbursa-primary) 100%);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .ent-hero .company-name {
+      font-size: 0.9rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+    .ent-hero .hero-title { font-size: 1.8rem; font-weight: 800; margin: 0.3rem 0; }
+    .ent-hero .hero-sub { font-size: 0.9rem; color: var(--inbursa-surface); }
+
+    .ent-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) { .ent-kpis { grid-template-columns: 1fr; } }
+
+    .ent-kpi {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--gold);
+    }
+    .ent-kpi .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--inbursa-primary);
+      line-height: 1.2;
+    }
+    .ent-kpi .kpi-label { font-size: 0.8rem; color: var(--gray-600); margin-top: 0.2rem; }
+
+    .ent-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+    .ent-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .ent-card h3.vida { color: var(--purple); border-color: var(--purple); }
+    .ent-card h3.salud { color: var(--green); border-color: var(--green); }
+    .ent-card h3.auto { color: var(--blue); border-color: var(--blue); }
+    .ent-card h3.rh { color: var(--gold); border-color: var(--gold); }
+
+    .ent-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .ent-row:last-child { border-bottom: none; }
+    .ent-row .elabel { font-size: 0.9rem; color: var(--gray-700); flex: 1; }
+    .ent-row .evalue { font-size: 1rem; font-weight: 700; color: var(--gray-900); text-align: right; }
+    .ent-row.highlight {
+      background: var(--gray-50);
+      margin: 0.25rem -0.75rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border-bottom: none;
+    }
+    .ent-row.highlight .elabel { font-weight: 700; color: var(--inbursa-primary); }
+    .ent-row.highlight .evalue { font-size: 1.15rem; color: var(--inbursa-primary); }
+
+    .rh-args {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 640px) { .rh-args { grid-template-columns: 1fr; } }
+    .rh-arg {
+      background: var(--gold-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--gold);
+    }
+    .rh-arg .rh-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--inbursa-primary);
+    }
+    .rh-arg .rh-text { font-size: 0.85rem; color: var(--gray-700); }
+
+    /* ===== CTA ===== */
+    .cta-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      margin-top: 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--gold);
+    }
+    .cta-section h3 { color: var(--inbursa-primary); font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .cta-section p { color: var(--gray-700); font-size: 0.95rem; margin-bottom: 1rem; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 1.5rem 1rem 5rem;
+      color: var(--gray-500);
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+    .footer a { color: var(--inbursa-mid); }
+
+    .disclaimer {
+      background: var(--gray-100);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      line-height: 1.5;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeInUp 0.4s ease forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1>Protector Inbursa</h1>
+    <div class="subtitle">Configurador Inteligente de Seguros</div>
+    <div class="advisor">Lic. Sergio Armando Cortina Egea &bull; Lic. Raúl Trujillo | Asesores Inbursa | Veracruz</div>
+  </header>
+
+  <!-- MODE TABS -->
+  <nav class="mode-tabs">
+    <div class="mode-tab active" onclick="switchMode('personal')">
+      <span class="tab-icon">&#9881;</span> Configurador Personal
+    </div>
+    <div class="mode-tab" onclick="switchMode('empresa')">
+      <span class="tab-icon">&#127970;</span> Modo Empresa
+    </div>
+  </nav>
+
+  <!-- ================================================================ -->
+  <!-- VIEW: PERSONAL CONFIGURATOR -->
+  <!-- ================================================================ -->
+  <div class="view active" id="view-personal">
+    <div class="container">
+
+      <!-- SHIELD -->
+      <div class="shield-section">
+        <div class="shield-visual">
+          <svg class="shield-svg" viewBox="0 0 100 120">
+            <defs>
+              <linearGradient id="shieldGradEmpty" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#E5E7EB"/>
+                <stop offset="100%" style="stop-color:#D1D5DB"/>
+              </linearGradient>
+              <linearGradient id="shieldGradLow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#FCA5A5"/>
+                <stop offset="100%" style="stop-color:#DC2626"/>
+              </linearGradient>
+              <linearGradient id="shieldGradMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#FDE68A"/>
+                <stop offset="100%" style="stop-color:#D97706"/>
+              </linearGradient>
+              <linearGradient id="shieldGradHigh" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#6EE7B7"/>
+                <stop offset="100%" style="stop-color:#059669"/>
+              </linearGradient>
+              <linearGradient id="shieldGradFull" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#F5E6B8"/>
+                <stop offset="100%" style="stop-color:#D4AF37"/>
+              </linearGradient>
+              <clipPath id="shieldClip">
+                <path d="M50 5 L90 20 L90 65 C90 85 70 105 50 115 C30 105 10 85 10 65 L10 20 Z"/>
+              </clipPath>
+            </defs>
+            <!-- Shield outline -->
+            <path d="M50 5 L90 20 L90 65 C90 85 70 105 50 115 C30 105 10 85 10 65 L10 20 Z"
+              fill="url(#shieldGradEmpty)" stroke="#D1D5DB" stroke-width="2"/>
+            <!-- Shield fill (animated via JS) -->
+            <rect id="shieldFillRect" class="shield-fill" x="0" y="120" width="100" height="120"
+              clip-path="url(#shieldClip)" fill="url(#shieldGradLow)"/>
+          </svg>
+          <div class="shield-score">
+            <div class="number" id="shieldNumber" style="color:var(--gray-400);">0</div>
+            <div class="label">Proteccion</div>
+          </div>
+        </div>
+        <div class="shield-info">
+          <h2 id="shieldTitle">Selecciona tus seguros</h2>
+          <p id="shieldText">Elige los productos que te interesan y ve tu nivel de proteccion en tiempo real.</p>
+          <div class="shield-meters">
+            <div class="shield-meter meter-vida">
+              <span class="meter-label">Vida</span>
+              <div class="meter-bar"><div class="meter-fill" id="meterVida"></div></div>
+            </div>
+            <div class="shield-meter meter-salud">
+              <span class="meter-label">Salud</span>
+              <div class="meter-bar"><div class="meter-fill" id="meterSalud"></div></div>
+            </div>
+            <div class="shield-meter meter-auto">
+              <span class="meter-label">Auto</span>
+              <div class="meter-bar"><div class="meter-fill" id="meterAuto"></div></div>
+            </div>
+            <div class="shield-meter meter-hogar">
+              <span class="meter-label">Hogar</span>
+              <div class="meter-bar"><div class="meter-fill" id="meterHogar"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCT CARDS -->
+      <div class="products-grid">
+
+        <!-- VIDA -->
+        <div class="product-card card-vida" id="cardVida" onclick="toggleProduct('vida')">
+          <div class="card-header">
+            <div class="card-icon">&#128081;</div>
+            <div class="card-title-area">
+              <div class="card-title">Seguro de Vida</div>
+              <div class="card-subtitle">Protege a tu familia</div>
+            </div>
+            <div class="card-check" id="checkVida"></div>
+          </div>
+          <div class="card-body" onclick="event.stopPropagation()">
+            <div class="option-group">
+              <label>Elige tu plan:</label>
+              <div class="option-pills">
+                <div class="option-pill active" onclick="selectVida('basico')">Basico $269/mes</div>
+                <div class="option-pill" onclick="selectVida('plus')">Plus $319/mes</div>
+                <div class="option-pill" onclick="selectVida('familiar')">Familiar $419/mes</div>
+                <div class="option-pill" onclick="selectVida('educa')">Educa (ahorro)</div>
+                <div class="option-pill" onclick="selectVida('vivir')">Vivir Seguro (USD)</div>
+              </div>
+            </div>
+            <div class="price-display">
+              <div>
+                <div class="price-label">Costo mensual</div>
+                <div class="price-value" id="precioVida">$269</div>
+              </div>
+              <div style="text-align:right">
+                <div class="price-label">Cobertura</div>
+                <div class="coverage-value" id="coberturaVida">$750,000</div>
+              </div>
+            </div>
+            <div class="product-features" id="featuresVida">
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Fallecimiento por accidente o enfermedad</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Estado de dependencia permanente: $750,000</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Renovable hasta los 84 anos</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Cargo automatico mensual</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SALUD -->
+        <div class="product-card card-salud" id="cardSalud" onclick="toggleProduct('salud')">
+          <div class="card-header">
+            <div class="card-icon">&#127973;</div>
+            <div class="card-title-area">
+              <div class="card-title">Gastos Medicos Mayores</div>
+              <div class="card-subtitle">Inburmedic</div>
+            </div>
+            <div class="card-check" id="checkSalud"></div>
+          </div>
+          <div class="card-body" onclick="event.stopPropagation()">
+            <div class="option-group">
+              <label>Tipo de red hospitalaria:</label>
+              <div class="option-pills">
+                <div class="option-pill active" onclick="selectSalud('abierta')">Red abierta</div>
+                <div class="option-pill" onclick="selectSalud('medicall')">+ Medicall Home</div>
+              </div>
+            </div>
+            <div class="price-display">
+              <div>
+                <div class="price-label">Cobertura</div>
+                <div class="price-value" id="precioSalud" style="font-size:1rem;">Cotizacion personalizada</div>
+              </div>
+              <div style="text-align:right">
+                <div class="price-label">Beneficio clave</div>
+                <div class="coverage-value" id="coberturaSalud">Renovacion vitalicia</div>
+              </div>
+            </div>
+            <div class="product-features" id="featuresSalud">
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Red abierta: cualquier hospital en Mexico</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Hospitalizacion, cirugias, medicamentos</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Laboratorios y estudios de gabinete</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Ambulancia terrestre incluida</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Asesoria medica 24/7, 365 dias</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Renovacion vitalicia garantizada</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTO -->
+        <div class="product-card card-auto" id="cardAuto" onclick="toggleProduct('auto')">
+          <div class="card-header">
+            <div class="card-icon">&#128663;</div>
+            <div class="card-title-area">
+              <div class="card-title">Seguro de Auto</div>
+              <div class="card-subtitle">Autotal Inbursa</div>
+            </div>
+            <div class="card-check" id="checkAuto"></div>
+          </div>
+          <div class="card-body" onclick="event.stopPropagation()">
+            <div class="option-group">
+              <label>Elige tu plan:</label>
+              <div class="option-pills">
+                <div class="option-pill active" onclick="selectAuto('ampliaplus')">Amplia Plus</div>
+                <div class="option-pill" onclick="selectAuto('amplia')">Amplia</div>
+                <div class="option-pill" onclick="selectAuto('limitada')">Limitada</div>
+                <div class="option-pill" onclick="selectAuto('reducida')">Reducida</div>
+                <div class="option-pill" onclick="selectAuto('rc')">Solo RC</div>
+              </div>
+            </div>
+            <div class="option-group">
+              <label>Numero de vehiculos:</label>
+              <div class="option-pills">
+                <div class="option-pill active" onclick="selectAutoNum(1)">1</div>
+                <div class="option-pill" onclick="selectAutoNum(2)">2</div>
+                <div class="option-pill" onclick="selectAutoNum(3)">3</div>
+                <div class="option-pill" onclick="selectAutoNum(4)">4+</div>
+              </div>
+            </div>
+            <div class="price-display">
+              <div>
+                <div class="price-label">Plan seleccionado</div>
+                <div class="price-value" id="precioAuto" style="font-size:1rem;">Amplia Plus</div>
+              </div>
+              <div style="text-align:right">
+                <div class="price-label">Vehiculos</div>
+                <div class="coverage-value" id="coberturaAuto">1 vehiculo</div>
+              </div>
+            </div>
+            <div class="product-features" id="featuresAuto">
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Danos materiales + Robo total</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Responsabilidad civil (bienes y personas)</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> RC en EUA y Canada</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Gastos medicos a ocupantes</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Asistencia vial y en viajes</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Paquete Plus exclusivo</div>
+            </div>
+            <div style="background:var(--gold-bg);border-radius:8px;padding:0.75rem;margin-top:0.75rem;font-size:0.8rem;">
+              <strong style="color:var(--gold);">&#9733; Garantias Unicas:</strong><br>
+              &#8226; Llegamos en <strong>&lt;30 min</strong> o te pagamos $200/min hasta cubrir tu deducible<br>
+              &#8226; Te pagamos en <strong>48 horas</strong> en perdida total, o +10%/dia adicional
+            </div>
+          </div>
+        </div>
+
+        <!-- HOGAR -->
+        <div class="product-card card-hogar" id="cardHogar" onclick="toggleProduct('hogar')">
+          <div class="card-header">
+            <div class="card-icon">&#127968;</div>
+            <div class="card-title-area">
+              <div class="card-title">Seguro de Casa</div>
+              <div class="card-subtitle">Habitt / Proteccion Hogar</div>
+            </div>
+            <div class="card-check" id="checkHogar"></div>
+          </div>
+          <div class="card-body" onclick="event.stopPropagation()">
+            <div class="option-group">
+              <label>Tipo de proteccion:</label>
+              <div class="option-pills">
+                <div class="option-pill active" onclick="selectHogar('express')">Habitt Express</div>
+                <div class="option-pill" onclick="selectHogar('linea')">Linea Habitt</div>
+                <div class="option-pill" onclick="selectHogar('proteccion')">Proteccion Hogar</div>
+              </div>
+            </div>
+            <div class="price-display">
+              <div>
+                <div class="price-label">Tipo</div>
+                <div class="price-value" id="precioHogar" style="font-size:1rem;">Habitt Express</div>
+              </div>
+              <div style="text-align:right">
+                <div class="price-label">Protege</div>
+                <div class="coverage-value" id="coberturaHogar">Estructura + contenido</div>
+              </div>
+            </div>
+            <div class="product-features" id="featuresHogar">
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Incendio, rayo, explosion</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Fenomenos naturales (huracan, sismo, inundacion)</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Robo de contenidos</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Responsabilidad civil del hogar</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Cristales y espejos</div>
+              <div class="feature-item"><span class="fi-check">&#10003;</span> Asistencia en el hogar (plomeria, cerrajeria, electricidad)</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /products-grid -->
+
+      <!-- CTA -->
+      <div class="cta-section">
+        <h3>Cotizacion personalizada sin compromiso</h3>
+        <p>Los precios exactos dependen de tu edad, vehiculo y coberturas deseadas. Contactanos para una cotizacion a tu medida.</p>
+        <a href="https://wa.me/522297798164?text=Hola%20Lic.%20Cortina%2C%20me%20interesa%20cotizar%20seguros%20Inbursa.%20Use%20el%20Protector%20y%20me%20gustaria%20una%20cotizacion%20personalizada." class="btn-wa" style="display:inline-flex;padding:0.8rem 2rem;font-size:1rem;">
+          &#9742; WhatsApp: 229 779 8164
+        </a>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Aviso importante:</strong> Los datos presentados son informativos y no constituyen una oferta vinculante. Las primas y coberturas exactas dependen de la edad, perfil del asegurado, tipo de vehiculo y condiciones generales de cada producto. Sujeto a aprobacion de Seguros Inbursa, S.A., Grupo Financiero Inbursa. Consulta condiciones completas en <a href="https://www.inbursa.com" target="_blank">www.inbursa.com</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- VIEW: ENTERPRISE MODE -->
+  <!-- ================================================================ -->
+  <div class="view" id="view-empresa">
+    <div class="container">
+
+      <div class="ent-form">
+        <h3>&#127970; Datos de la empresa</h3>
+        <div class="ent-grid">
+          <div class="ent-field">
+            <label for="entNombre">Nombre de la empresa</label>
+            <input type="text" id="entNombre" placeholder="Ej: Grupo La Parroquia">
+          </div>
+          <div class="ent-field">
+            <label for="entGiro">Giro de la empresa</label>
+            <select id="entGiro">
+              <option value="restaurantes">Restaurantes / Alimentos</option>
+              <option value="educacion">Educacion</option>
+              <option value="comercio">Comercio / Retail</option>
+              <option value="construccion">Construccion</option>
+              <option value="manufactura">Manufactura / Industrial</option>
+              <option value="servicios">Servicios profesionales</option>
+              <option value="salud">Salud / Hospitales</option>
+              <option value="transporte">Transporte / Logistica</option>
+              <option value="gobierno">Gobierno / Sector publico</option>
+              <option value="agropecuario">Agropecuario</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="ent-field">
+            <label for="entEmpleados">Numero de empleados</label>
+            <input type="number" id="entEmpleados" value="400" min="1" max="50000">
+          </div>
+          <div class="ent-field">
+            <label for="entEdad">Rango de edad promedio</label>
+            <select id="entEdad">
+              <option value="18-35">18-35 anos</option>
+              <option value="36-45" selected>36-45 anos</option>
+              <option value="46-55">46-55 anos</option>
+            </select>
+          </div>
+          <div class="ent-field">
+            <label for="entSalario">Salario promedio mensual</label>
+            <div class="hint">Para calcular beneficios proporcionales</div>
+            <input type="number" id="entSalario" value="12000" min="1000" step="500">
+          </div>
+          <div class="ent-field">
+            <label for="entSucursales">Numero de sucursales</label>
+            <input type="number" id="entSucursales" value="1" min="1" max="1000">
+          </div>
+        </div>
+        <button class="btn-calc" onclick="calcularEmpresa()">Calcular Impacto para la Empresa</button>
+      </div>
+
+      <div class="ent-results" id="entResults">
+        <!-- Filled by JS -->
+      </div>
+
+      <div class="disclaimer">
+        <strong>Aviso importante:</strong> Los calculos son estimaciones con fines ilustrativos basadas en datos promedio del sector. Las cotizaciones reales dependen del perfil especifico de cada empresa y empleado. Seguros Inbursa, S.A., Grupo Financiero Inbursa. Consulta condiciones en <a href="https://www.inbursa.com" target="_blank">www.inbursa.com</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOTAL BAR (sticky bottom) -->
+  <div class="total-bar hidden" id="totalBar">
+    <div class="total-bar-inner">
+      <div class="total-info">
+        <div class="total-products" id="totalProducts">0 productos seleccionados</div>
+        <div class="total-amount" id="totalAmount">Desde $0/mes</div>
+        <div class="total-coverage" id="totalCoverage">Cobertura total: $0</div>
+      </div>
+      <div class="total-actions">
+        <a id="totalWaBtn" href="#" class="btn-wa" target="_blank">&#9742; Cotizar</a>
+        <button class="btn-share" onclick="shareResults()">&#128279; Compartir</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Protector Inbursa &mdash; Herramienta desarrollada para uso del Lic. Sergio A. Cortina Egea y Lic. Raúl Trujillo<br>
+    Seguros Inbursa, S.A., Grupo Financiero Inbursa<br>
+    <span style="font-size:0.7rem;">Herramienta informativa. Consulta condiciones vigentes en <a href="https://www.inbursa.com" target="_blank">www.inbursa.com</a></span>
+  </footer>
+
+  <script>
+    // ================================================================
+    // STATE
+    // ================================================================
+    const state = {
+      selected: { vida: false, salud: false, auto: false, hogar: false },
+      vida: { plan: 'basico' },
+      salud: { tipo: 'abierta' },
+      auto: { plan: 'ampliaplus', num: 1 },
+      hogar: { tipo: 'express' }
+    };
+
+    // ================================================================
+    // PRODUCT DATA
+    // ================================================================
+    const vidaPlanes = {
+      basico: {
+        nombre: 'Vida Express Basico',
+        precio: 269,
+        cobertura: 750000,
+        coberturaTexto: '$750,000',
+        edadMax: '18-45: $750K | 46-55: $500K',
+        features: [
+          'Fallecimiento por accidente o enfermedad',
+          'Estado de dependencia permanente: $750,000',
+          'Renovable hasta los 84 anos',
+          'Cargo automatico mensual'
+        ]
+      },
+      plus: {
+        nombre: 'Vida Express Plus',
+        precio: 319,
+        cobertura: 680000,
+        coberturaTexto: '$600,000 + GMxAcc',
+        features: [
+          'Fallecimiento: $600,000 (18-45) / $400,000 (46-55)',
+          'Dependencia permanente: misma suma',
+          'Reembolso gastos medicos por accidente: $80,000',
+          'Servicio de ambulancia incluido',
+          'Renovable hasta los 84 anos'
+        ]
+      },
+      familiar: {
+        nombre: 'Vida Express Familiar',
+        precio: 419,
+        cobertura: 730000,
+        coberturaTexto: '$600K titular + familia',
+        features: [
+          'Titular: $600,000 fallecimiento (18-45)',
+          'Conyuge e hijos: $50,000 fallecimiento',
+          'Dependencia permanente: $600,000',
+          'Gastos medicos por accidente: $80,000',
+          'Ambulancia incluida para toda la familia',
+          'Hijos hasta 25 anos solteros sin ingresos'
+        ]
+      },
+      educa: {
+        nombre: 'Educa Inbursa',
+        precio: 0,
+        cobertura: 0,
+        coberturaTexto: 'Ahorro educativo',
+        features: [
+          'Ahorro garantizado para la educacion de tus hijos',
+          'Metas: preparatoria (15), universidad (18), maestria (22)',
+          'Si el titular fallece: primas exentas + hijo recibe todo',
+          'Cobertura de enfermedades graves (13 padecimientos)',
+          'Renta mensual opcional para colegiaturas',
+          'Segunda opinion medica sin costo',
+          'Cotizacion personalizada segun edad del hijo y meta'
+        ]
+      },
+      vivir: {
+        nombre: 'Vivir Seguro (USD)',
+        precio: 0,
+        cobertura: 0,
+        coberturaTexto: 'Desde $10 USD/mes',
+        features: [
+          'Suma asegurada en DOLARES (proteccion vs devaluacion)',
+          'Muerte natural: 100% de la SA',
+          'Accidente: 200% de la SA',
+          'Accidente en transporte publico: 300%',
+          'Accidente en avion comercial: 500%',
+          'Desde $10 USD/mes (25K USD, edad 18-35)',
+          'Cobertura conyugal disponible',
+          'Cobro en cualquier banco sin recargo'
+        ]
+      }
+    };
+
+    const saludTipos = {
+      abierta: {
+        nombre: 'Inburmedic Red Abierta',
+        features: [
+          'Red abierta: cualquier hospital en Mexico',
+          'Hospitalizacion, cirugias, medicamentos',
+          'Laboratorios y estudios de gabinete',
+          'Ambulancia terrestre incluida',
+          'Asesoria medica 24/7, 365 dias',
+          'Renovacion vitalicia garantizada'
+        ]
+      },
+      medicall: {
+        nombre: 'Inburmedic + Medicall Home',
+        features: [
+          'Todo lo de Inburmedic Red Abierta, mas:',
+          'Asesoria medica telefonica 24/7 para toda la familia',
+          'Consulta medica domiciliaria a costo preferencial',
+          'Descuentos en farmacia, laboratorio e imagen',
+          'Red privada de medicos especialistas',
+          'Asesoria nutricional y psicologica',
+          'Ambulancia terrestre incluida'
+        ]
+      }
+    };
+
+    const autoPlanes = {
+      ampliaplus: {
+        nombre: 'Amplia Plus',
+        coberturas: ['Danos materiales', 'Robo total', 'RC bienes y personas', 'RC EUA y Canada', 'Extension RC', 'Gastos medicos ocupantes', 'Asistencia vial y viajes', 'Paquete Plus exclusivo'],
+        nivel: 5
+      },
+      amplia: {
+        nombre: 'Amplia',
+        coberturas: ['Danos materiales', 'Robo total', 'RC bienes y personas', 'RC EUA y Canada', 'Extension RC', 'Gastos medicos ocupantes', 'Asistencia vial y viajes'],
+        nivel: 4
+      },
+      limitada: {
+        nombre: 'Limitada',
+        coberturas: ['Robo total', 'RC bienes y personas', 'RC EUA y Canada', 'Extension RC', 'Gastos medicos ocupantes', 'Asistencia vial y viajes'],
+        nivel: 3
+      },
+      reducida: {
+        nombre: 'Reducida',
+        coberturas: ['RC bienes y personas', 'Extension RC', 'Gastos medicos ocupantes', 'Asistencia vial y viajes'],
+        nivel: 2
+      },
+      rc: {
+        nombre: 'Solo Responsabilidad Civil',
+        coberturas: ['RC bienes y personas', 'Extension RC', 'Asistencia vial y viajes'],
+        nivel: 1
+      }
+    };
+
+    const hogarTipos = {
+      express: {
+        nombre: 'Habitt Express',
+        cobTexto: 'Estructura + contenido',
+        features: ['Incendio, rayo, explosion', 'Fenomenos naturales (huracan, sismo, inundacion)', 'Robo de contenidos', 'Responsabilidad civil del hogar', 'Cristales y espejos', 'Asistencia en el hogar (plomeria, cerrajeria, electricidad)']
+      },
+      linea: {
+        nombre: 'Linea Habitt',
+        cobTexto: 'Proteccion completa',
+        features: ['Todas las coberturas de Habitt Express', 'Danos por agua', 'Rotura de cristales ampliada', 'Responsabilidad civil ampliada', 'Gastos extra por inhabitabilidad', 'Equipo electronico']
+      },
+      proteccion: {
+        nombre: 'Proteccion Hogar',
+        cobTexto: 'Maxima proteccion',
+        features: ['Cobertura premium integral', 'Remocion de escombros', 'Gastos extraordinarios completos', 'Responsabilidad civil premium', 'Robo con violencia y sin violencia', 'Dinero y valores en el hogar', 'Asistencia hogar premium 24/7']
+      }
+    };
+
+    // ================================================================
+    // TOGGLE / SELECT FUNCTIONS
+    // ================================================================
+    function toggleProduct(type) {
+      state.selected[type] = !state.selected[type];
+      const card = document.getElementById('card' + type.charAt(0).toUpperCase() + type.slice(1));
+      card.classList.toggle('selected', state.selected[type]);
+      const check = document.getElementById('check' + type.charAt(0).toUpperCase() + type.slice(1));
+      check.textContent = state.selected[type] ? '✓' : '';
+      updateTotals();
+    }
+
+    function selectPill(container, index) {
+      const pills = container.querySelectorAll('.option-pill');
+      pills.forEach((p, i) => p.classList.toggle('active', i === index));
+    }
+
+    function selectVida(plan) {
+      state.vida.plan = plan;
+      const data = vidaPlanes[plan];
+      document.getElementById('precioVida').textContent = data.precio > 0 ? '$' + data.precio : 'Personalizada';
+      document.getElementById('coberturaVida').textContent = data.coberturaTexto;
+      const featuresEl = document.getElementById('featuresVida');
+      featuresEl.innerHTML = data.features.map(f => `<div class="feature-item"><span class="fi-check">&#10003;</span> ${f}</div>`).join('');
+      const pills = document.querySelectorAll('#cardVida .option-pill');
+      const plans = ['basico','plus','familiar','educa','vivir'];
+      pills.forEach((p, i) => p.classList.toggle('active', plans[i] === plan));
+      updateTotals();
+    }
+
+    function selectSalud(tipo) {
+      state.salud.tipo = tipo;
+      const data = saludTipos[tipo];
+      document.getElementById('precioSalud').textContent = data.nombre;
+      const featuresEl = document.getElementById('featuresSalud');
+      featuresEl.innerHTML = data.features.map(f => `<div class="feature-item"><span class="fi-check">&#10003;</span> ${f}</div>`).join('');
+      const pills = document.querySelectorAll('#cardSalud .option-pill');
+      const tipos = ['abierta','medicall'];
+      pills.forEach((p, i) => p.classList.toggle('active', tipos[i] === tipo));
+      updateTotals();
+    }
+
+    function selectAuto(plan) {
+      state.auto.plan = plan;
+      const data = autoPlanes[plan];
+      document.getElementById('precioAuto').textContent = data.nombre;
+      const featuresEl = document.getElementById('featuresAuto');
+      featuresEl.innerHTML = data.coberturas.map(f => `<div class="feature-item"><span class="fi-check">&#10003;</span> ${f}</div>`).join('');
+      const pills = document.querySelectorAll('#cardAuto .option-group:first-child .option-pill');
+      const plans = ['ampliaplus','amplia','limitada','reducida','rc'];
+      pills.forEach((p, i) => p.classList.toggle('active', plans[i] === plan));
+      updateTotals();
+    }
+
+    function selectAutoNum(num) {
+      state.auto.num = num;
+      document.getElementById('coberturaAuto').textContent = num + (num === 1 ? ' vehiculo' : ' vehiculos');
+      const pills = document.querySelectorAll('#cardAuto .option-group:nth-child(2) .option-pill');
+      const nums = [1,2,3,4];
+      pills.forEach((p, i) => p.classList.toggle('active', nums[i] === num));
+      updateTotals();
+    }
+
+    function selectHogar(tipo) {
+      state.hogar.tipo = tipo;
+      const data = hogarTipos[tipo];
+      document.getElementById('precioHogar').textContent = data.nombre;
+      document.getElementById('coberturaHogar').textContent = data.cobTexto;
+      const featuresEl = document.getElementById('featuresHogar');
+      featuresEl.innerHTML = data.features.map(f => `<div class="feature-item"><span class="fi-check">&#10003;</span> ${f}</div>`).join('');
+      const pills = document.querySelectorAll('#cardHogar .option-pill');
+      const tipos = ['express','linea','proteccion'];
+      pills.forEach((p, i) => p.classList.toggle('active', tipos[i] === tipo));
+      updateTotals();
+    }
+
+    // ================================================================
+    // UPDATE TOTALS AND SHIELD
+    // ================================================================
+    function updateTotals() {
+      const sel = state.selected;
+      const count = Object.values(sel).filter(Boolean).length;
+
+      // Calculate score (0-100)
+      let score = 0;
+      let meterVida = 0, meterSalud = 0, meterAuto = 0, meterHogar = 0;
+
+      if (sel.vida) {
+        score += 30;
+        meterVida = 100;
+      }
+      if (sel.salud) {
+        score += 30;
+        meterSalud = 100;
+      }
+      if (sel.auto) {
+        const autoLevel = autoPlanes[state.auto.plan].nivel;
+        score += 5 * autoLevel; // 5-25
+        meterAuto = autoLevel * 20;
+      }
+      if (sel.hogar) {
+        score += 15;
+        meterHogar = 100;
+      }
+      score = Math.min(100, score);
+
+      // Update meters
+      document.getElementById('meterVida').style.width = meterVida + '%';
+      document.getElementById('meterSalud').style.width = meterSalud + '%';
+      document.getElementById('meterAuto').style.width = meterAuto + '%';
+      document.getElementById('meterHogar').style.width = meterHogar + '%';
+
+      // Update shield SVG
+      const fillRect = document.getElementById('shieldFillRect');
+      const fillY = 120 - (score / 100) * 120;
+      fillRect.setAttribute('y', fillY);
+
+      let gradId, numberColor;
+      if (score === 0) { gradId = 'shieldGradEmpty'; numberColor = 'var(--gray-400)'; }
+      else if (score <= 30) { gradId = 'shieldGradLow'; numberColor = 'var(--red)'; }
+      else if (score <= 60) { gradId = 'shieldGradMid'; numberColor = 'var(--orange)'; }
+      else if (score < 100) { gradId = 'shieldGradHigh'; numberColor = 'var(--green)'; }
+      else { gradId = 'shieldGradFull'; numberColor = 'var(--gold)'; }
+      fillRect.setAttribute('fill', 'url(#' + gradId + ')');
+
+      const numberEl = document.getElementById('shieldNumber');
+      numberEl.textContent = score;
+      numberEl.style.color = numberColor;
+
+      // Shield text
+      const titleEl = document.getElementById('shieldTitle');
+      const textEl = document.getElementById('shieldText');
+      if (score === 0) {
+        titleEl.textContent = 'Sin proteccion';
+        textEl.textContent = 'Selecciona los seguros que te interesan para ver tu nivel de proteccion.';
+      } else if (score <= 30) {
+        titleEl.textContent = 'Proteccion basica';
+        textEl.textContent = 'Tienes algo de cobertura, pero areas importantes siguen vulnerables.';
+      } else if (score <= 60) {
+        titleEl.textContent = 'Proteccion moderada';
+        textEl.textContent = 'Vas bien. Agrega mas coberturas para alcanzar tranquilidad total.';
+      } else if (score < 100) {
+        titleEl.textContent = 'Buena proteccion';
+        textEl.textContent = 'Estas bien cubierto. Solo falta completar algunas areas.';
+      } else {
+        titleEl.textContent = 'Proteccion total';
+        textEl.textContent = 'Excelente. Tu y tu familia estan completamente protegidos.';
+      }
+
+      // Total bar
+      const bar = document.getElementById('totalBar');
+      if (count > 0) {
+        bar.classList.remove('hidden');
+        let monthlyMin = 0;
+        let coverageTotal = 0;
+        let productsText = [];
+
+        if (sel.vida) {
+          const vp = vidaPlanes[state.vida.plan];
+          if (vp.precio > 0) monthlyMin += vp.precio;
+          coverageTotal += vp.cobertura;
+          productsText.push('Vida');
+        }
+        if (sel.salud) {
+          productsText.push('GMM');
+        }
+        if (sel.auto) {
+          productsText.push('Auto' + (state.auto.num > 1 ? ' x' + state.auto.num : ''));
+        }
+        if (sel.hogar) {
+          productsText.push('Casa');
+        }
+
+        document.getElementById('totalProducts').textContent = productsText.join(' + ');
+        document.getElementById('totalAmount').textContent = monthlyMin > 0
+          ? 'Desde $' + monthlyMin.toLocaleString('es-MX') + '/mes'
+          : 'Cotizacion personalizada';
+        document.getElementById('totalCoverage').textContent = coverageTotal > 0
+          ? 'Cobertura vida: $' + coverageTotal.toLocaleString('es-MX')
+          : 'Coberturas segun plan';
+
+        // WhatsApp link
+        const waMsg = encodeURIComponent(
+          'Hola Lic. Cortina, use el Protector Inbursa y me interesan: ' +
+          productsText.join(', ') + '. Me gustaria una cotizacion personalizada.'
+        );
+        document.getElementById('totalWaBtn').href = 'https://wa.me/522297798164?text=' + waMsg;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    // ================================================================
+    // MODE SWITCHING
+    // ================================================================
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      if (mode === 'personal') {
+        document.querySelector('.mode-tab:first-child').classList.add('active');
+        document.getElementById('view-personal').classList.add('active');
+      } else {
+        document.querySelector('.mode-tab:last-child').classList.add('active');
+        document.getElementById('view-empresa').classList.add('active');
+      }
+      // Hide total bar in enterprise mode
+      document.getElementById('totalBar').classList.toggle('hidden', mode === 'empresa' || Object.values(state.selected).filter(Boolean).length === 0);
+    }
+
+    // ================================================================
+    // ENTERPRISE CALCULATOR
+    // ================================================================
+    function calcularEmpresa() {
+      const nombre = document.getElementById('entNombre').value || 'Su Empresa';
+      const giro = document.getElementById('entGiro').value;
+      const numEmp = parseInt(document.getElementById('entEmpleados').value) || 100;
+      const edadRango = document.getElementById('entEdad').value;
+      const salario = parseFloat(document.getElementById('entSalario').value) || 12000;
+      const sucursales = parseInt(document.getElementById('entSucursales').value) || 1;
+
+      const giroNombres = {
+        restaurantes: 'Restaurantes / Alimentos',
+        educacion: 'Educacion',
+        comercio: 'Comercio / Retail',
+        construccion: 'Construccion',
+        manufactura: 'Manufactura / Industrial',
+        servicios: 'Servicios profesionales',
+        salud: 'Salud / Hospitales',
+        transporte: 'Transporte / Logistica',
+        gobierno: 'Gobierno / Sector publico',
+        agropecuario: 'Agropecuario',
+        otro: 'General'
+      };
+
+      const giroRiesgos = {
+        restaurantes: ['Quemaduras y cortaduras en cocina', 'Accidentes viales (reparto/traslados)', 'Turnos nocturnos y madrugadas', 'Alta rotacion de personal'],
+        educacion: ['Accidentes en instalaciones', 'Estrés laboral docente', 'Traslados diarios', 'Padecimientos cronicos'],
+        comercio: ['Accidentes en piso de venta', 'Lesiones por carga y descarga', 'Robos y asaltos', 'Turnos extendidos'],
+        construccion: ['Caidas y golpes en obra', 'Manejo de maquinaria pesada', 'Exposicion a materiales peligrosos', 'Altisimo riesgo de accidentes fatales'],
+        manufactura: ['Accidentes con maquinaria', 'Exposicion a quimicos', 'Lesiones musculoesqueleticas', 'Turnos rotativos prolongados'],
+        servicios: ['Estrés laboral y sedentarismo', 'Padecimientos cronicos', 'Traslados urbanos diarios', 'Riesgo cardiovascular'],
+        salud: ['Exposicion a enfermedades', 'Accidentes con material biologico', 'Turnos de 24+ horas', 'Estrés extremo y burnout'],
+        transporte: ['Accidentes viales frecuentes', 'Largas jornadas al volante', 'Problemas musculoesqueleticos', 'Asaltos en carretera'],
+        gobierno: ['Riesgos de seguridad', 'Traslados constantes', 'Padecimientos cronicos', 'Estrés institucional'],
+        agropecuario: ['Accidentes con maquinaria agricola', 'Exposicion a agroquimicos', 'Picaduras y mordeduras', 'Deshidratacion y golpe de calor'],
+        otro: ['Accidentes laborales', 'Enfermedades comunes', 'Accidentes viales', 'Padecimientos cronicos']
+      };
+
+      // Vida calculations
+      const vidaPrecio = edadRango === '46-55' ? 269 : 269;
+      const vidaCob = edadRango === '46-55' ? 500000 : 750000;
+      const vidaTotalCob = vidaCob * numEmp;
+      const vidaTotalMes = vidaPrecio * numEmp;
+
+      // Cost per day per employee
+      const costoDiaVida = (vidaPrecio / 30).toFixed(1);
+
+      // Retention impact (industry average)
+      const rotacionSector = {
+        restaurantes: 70, educacion: 25, comercio: 50, construccion: 60,
+        manufactura: 35, servicios: 30, salud: 40, transporte: 45,
+        gobierno: 10, agropecuario: 55, otro: 40
+      };
+      const rotacion = rotacionSector[giro] || 40;
+      const costoReemplazo = salario * 3;
+      const empleadosPerdidos = Math.round(numEmp * (rotacion / 100));
+      const costoRotacion = empleadosPerdidos * costoReemplazo;
+      const reduccionRotacion = 0.23;
+      const ahorroRotacion = Math.round(costoRotacion * reduccionRotacion);
+
+      const fmtMoney = (n) => {
+        if (n >= 1000000000) return '$' + (n/1000000000).toFixed(1) + ' mil M';
+        if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+        return '$' + n.toLocaleString('es-MX');
+      };
+
+      const resultsHTML = `
+        <div class="ent-hero animate-in">
+          <div class="company-name">${nombre}</div>
+          <div class="hero-title">Impacto de Seguros Inbursa</div>
+          <div class="hero-sub">${numEmp} empleados &bull; ${giroNombres[giro]} &bull; ${sucursales} sucursal${sucursales > 1 ? 'es' : ''}</div>
+        </div>
+
+        <div class="ent-kpis animate-in">
+          <div class="ent-kpi">
+            <div class="kpi-value">${fmtMoney(vidaTotalCob)}</div>
+            <div class="kpi-label">Proteccion total por fallecimiento</div>
+          </div>
+          <div class="ent-kpi">
+            <div class="kpi-value">$${costoDiaVida}</div>
+            <div class="kpi-label">Costo por empleado por dia (vida)</div>
+          </div>
+          <div class="ent-kpi">
+            <div class="kpi-value">$0</div>
+            <div class="kpi-label">Costo para ${nombre}</div>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in">
+          <h3 style="color:var(--red);border-color:var(--red);">&#9888; Riesgos del sector: ${giroNombres[giro]}</h3>
+          ${giroRiesgos[giro].map(r => `
+            <div class="ent-row">
+              <span class="elabel" style="color:var(--red);">&#8226; ${r}</span>
+            </div>
+          `).join('')}
+          <div class="ent-row highlight" style="background:var(--red-light);">
+            <span class="elabel" style="color:var(--red);">Rotacion anual estimada del sector</span>
+            <span class="evalue" style="color:var(--red);">${rotacion}% (~${empleadosPerdidos} empleados/ano)</span>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in">
+          <h3 class="vida">&#128081; Seguro de Vida Grupal &mdash; Vida Express Max</h3>
+          <div class="ent-row">
+            <span class="elabel">Plan recomendado</span>
+            <span class="evalue">Basico ($${vidaPrecio}/mes por empleado)</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Cobertura por empleado (fallecimiento)</span>
+            <span class="evalue">${fmtMoney(vidaCob)}</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Dependencia permanente por empleado</span>
+            <span class="evalue">${fmtMoney(vidaCob)}</span>
+          </div>
+          <div class="ent-row highlight">
+            <span class="elabel">Proteccion total (${numEmp} empleados)</span>
+            <span class="evalue">${fmtMoney(vidaTotalCob)}</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Costo mensual total (pagan los empleados)</span>
+            <span class="evalue">${fmtMoney(vidaTotalMes)}/mes</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Renovable hasta</span>
+            <span class="evalue">84 anos</span>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in">
+          <h3 class="salud">&#127973; Gastos Medicos Mayores &mdash; Inburmedic</h3>
+          <div class="ent-row">
+            <span class="elabel">Tipo</span>
+            <span class="evalue">Red abierta + Medicall Home</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Hospitales</span>
+            <span class="evalue">Cualquier hospital en Mexico</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Incluye</span>
+            <span class="evalue">Cirugia, medicamentos, laboratorio, ambulancia</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Medicall Home</span>
+            <span class="evalue">Asesoria 24/7 + consulta domiciliaria + descuentos</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Renovacion</span>
+            <span class="evalue">Vitalicia</span>
+          </div>
+          <div class="ent-row highlight">
+            <span class="elabel">Cotizacion</span>
+            <span class="evalue">Personalizada por perfil</span>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in">
+          <h3 class="auto">&#128663; Seguro de Auto &mdash; Autotal Inbursa</h3>
+          <div class="ent-row">
+            <span class="elabel">Planes disponibles</span>
+            <span class="evalue">5 (desde RC hasta Amplia Plus)</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Garantia de llegada</span>
+            <span class="evalue">&lt;30 min o pagan deducible</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Garantia de pago</span>
+            <span class="evalue">48 horas en perdida total</span>
+          </div>
+          <div class="ent-row">
+            <span class="elabel">Sin recargo por pago fraccionado</span>
+            <span class="evalue">Con cuenta Inbursa</span>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in">
+          <h3 class="rh">&#9733; Argumentos para Recursos Humanos</h3>
+          <div class="rh-args">
+            <div class="rh-arg">
+              <div class="rh-num">$0</div>
+              <div class="rh-text"><strong>Costo para la empresa.</strong> Los empleados pagan individualmente mediante cargo automatico.</div>
+            </div>
+            <div class="rh-arg">
+              <div class="rh-num">-${Math.round(reduccionRotacion * 100)}%</div>
+              <div class="rh-text"><strong>Reduccion de rotacion.</strong> Empresas con beneficios de seguros reducen rotacion significativamente.</div>
+            </div>
+            <div class="rh-arg">
+              <div class="rh-num">${fmtMoney(ahorroRotacion)}</div>
+              <div class="rh-text"><strong>Ahorro estimado anual</strong> por menor rotacion (costo de reemplazo: ~3 meses de salario).</div>
+            </div>
+            <div class="rh-arg">
+              <div class="rh-num">AAA</div>
+              <div class="rh-text"><strong>Respaldo Grupo Financiero Inbursa.</strong> Maxima calificacion crediticia. +50 anos en el mercado.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ent-card animate-in" style="border:2px solid var(--green);background:var(--green-light);">
+          <h3 style="color:var(--green);border-color:var(--green);">&#10003; Proceso de Implementacion</h3>
+          <div class="ent-row"><span class="elabel"><strong>Paso 1:</strong> ${nombre} aprueba la propuesta</span><span class="evalue" style="color:var(--green);">Sin costo</span></div>
+          <div class="ent-row"><span class="elabel"><strong>Paso 2:</strong> Platica informativa para empleados interesados</span><span class="evalue" style="color:var(--green);">Nosotros la damos</span></div>
+          <div class="ent-row"><span class="elabel"><strong>Paso 3:</strong> Cada empleado elige sus coberturas libremente</span><span class="evalue" style="color:var(--green);">Sin obligacion</span></div>
+          <div class="ent-row"><span class="elabel"><strong>Paso 4:</strong> Cargo automatico mensual</span><span class="evalue" style="color:var(--green);">Sin papeleo para RH</span></div>
+          <div class="ent-row"><span class="elabel"><strong>Paso 5:</strong> Soporte permanente por parte del Lic. Cortina y el Lic. Trujillo</span><span class="evalue" style="color:var(--green);">Llamada directa</span></div>
+        </div>
+
+        <div class="cta-section animate-in">
+          <h3>Agenda una presentacion para tu equipo</h3>
+          <p>Sin compromiso. Podemos visitar ${nombre} y dar una platica de 20 minutos a los empleados interesados.</p>
+          <a href="https://wa.me/522297798164?text=${encodeURIComponent('Hola Lic. Cortina, use el Protector Inbursa para ' + nombre + ' (' + numEmp + ' empleados). Me gustaria agendar una presentacion de seguros para nuestro equipo.')}" class="btn-wa" style="display:inline-flex;padding:0.8rem 2rem;font-size:1rem;" target="_blank">
+            &#9742; WhatsApp: 229 779 8164
+          </a>
+        </div>
+      `;
+
+      const resultsEl = document.getElementById('entResults');
+      resultsEl.innerHTML = resultsHTML;
+      resultsEl.classList.add('visible');
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ================================================================
+    // SHARE
+    // ================================================================
+    function shareResults() {
+      const sel = state.selected;
+      const products = [];
+      if (sel.vida) products.push('Vida (' + vidaPlanes[state.vida.plan].nombre + ')');
+      if (sel.salud) products.push('GMM (' + saludTipos[state.salud.tipo].nombre + ')');
+      if (sel.auto) products.push('Auto (' + autoPlanes[state.auto.plan].nombre + ', ' + state.auto.num + ' vehiculo(s))');
+      if (sel.hogar) products.push('Casa (' + hogarTipos[state.hogar.tipo].nombre + ')');
+
+      const text = 'Mi paquete Protector Inbursa:\n' + products.map(p => '• ' + p).join('\n') +
+        '\n\nCotiza tu proteccion: ' + window.location.href;
+
+      if (navigator.share) {
+        navigator.share({ title: 'Protector Inbursa', text: text }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Resumen copiado al portapapeles');
+        }).catch(() => {
+          prompt('Copia este resumen:', text);
+        });
+      }
+    }
+
+    // Init
+    updateTotals();
+  </script>
+
+</body>
+</html>
